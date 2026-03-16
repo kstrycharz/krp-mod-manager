@@ -1,0 +1,34 @@
+{
+  "league_name": "Example Racing League",
+  "version": "1.0",
+  "mods": [
+    {
+      "name": "Speedway Raceway",
+      "type": "tracks",
+      "hash": "abc123def456...",
+      "download_url": "https://example.com/mods/speedway_raceway.zip",
+      "install_path": "tracks/Speedway Raceway"
+    },
+    {
+      "name": "IAME X30",
+      "type": "engines",
+      "hash": "789abc012def...",
+      "download_url": "https://example.com/mods/iame_x30.zip",
+      "install_path": "engines/IAME X30"
+    },
+    {
+      "name": "Custom Kart Body",
+      "type": "karts",
+      "hash": "fedcba987654...",
+      "download_url": "https://example.com/mods/custom_kart.pkz",
+      "install_path": "karts/custom_kart.pkz"
+    },
+    {
+      "name": "Bridgestone YLC",
+      "type": "tyres",
+      "hash": "112233445566...",
+      "download_url": "",
+      "install_path": "tyres/Bridgestone YLC"
+    }
+  ]
+}

@@ -1,0 +1,17 @@
+# Compiled binaries
+*.exe
+*.exe~
+
+# Local config (contains mods path, may contain credentials)
+krp-cm-config.json
+
+# Mod store cache
+krp-cm-modstore.json
+
+# Credentials — NEVER commit this
+var.bat
+
+# Temp/editor files
+nul
+*.tmp
+*.log

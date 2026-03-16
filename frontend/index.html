@@ -1,0 +1,401 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>KRP Content Manager</title>
+    <link rel="stylesheet" href="style.css">
+</head>
+<body>
+    <header>
+        <div class="header-left">
+            <h1>KRP Content Manager</h1>
+            <span class="subtitle">Kart Racing Pro Mod Pack Tool</span>
+        </div>
+        <div class="header-right">
+            <button id="btn-help" class="btn btn-icon" title="Help / How to use">&#63;</button>
+            <button id="btn-settings" class="btn btn-icon" title="Settings">&#9881;</button>
+        </div>
+    </header>
+
+    <nav>
+        <button class="tab active" data-tab="pack-checker">Pack Checker</button>
+        <button class="tab" data-tab="installed-mods">Installed Mods</button>
+        <button class="tab" data-tab="pack-creator">Pack Creator</button>
+        <button class="tab" data-tab="install-mods">Install Mods</button>
+        <button class="tab" data-tab="hash-tool">Hash Tool</button>
+        <button class="tab" data-tab="platform">Platform</button>
+        <button class="tab" data-tab="issues">Report Issue</button>
+        <button class="tab" data-tab="debug">Debug</button>
+    </nav>
+
+    <main>
+        <!-- Pack Checker Tab -->
+        <section id="pack-checker" class="tab-content active">
+            <div class="panel">
+                <h2>Import Mod Pack</h2>
+                <p class="hint">Load a league mod pack JSON to check which mods you have installed.</p>
+                <div class="import-controls">
+                    <input type="file" id="pack-file-input" accept=".json" />
+                    <span class="or">or</span>
+                    <input type="text" id="pack-url-input" placeholder="Paste mod pack URL..." />
+                    <button id="btn-load-url" class="btn btn-primary">Load URL</button>
+                </div>
+            </div>
+
+            <div id="pack-status" class="panel hidden">
+                <div class="pack-header">
+                    <h2 id="pack-league-name"></h2>
+                    <span id="pack-version" class="badge"></span>
+                    <span id="pack-overall-status" class="badge"></span>
+                </div>
+                <div id="pack-mod-list" class="mod-list"></div>
+                <div id="pack-progress-wrap" class="progress-wrap hidden">
+                    <div class="progress-bar-track"><div id="pack-progress-bar" class="progress-bar-fill"></div></div>
+                    <div id="pack-progress-text" class="progress-text"></div>
+                </div>
+                <div class="pack-actions">
+                    <button id="btn-download-missing" class="btn btn-primary hidden">Download All Missing</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Installed Mods Tab -->
+        <section id="installed-mods" class="tab-content">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Installed Mods</h2>
+                    <button id="btn-rescan" class="btn btn-secondary">Rescan</button>
+                </div>
+                <p class="hint">All mods detected in your KRP mods folder.</p>
+                <div id="installed-mod-list" class="mod-list">
+                    <p class="placeholder">Click "Rescan" to scan your mods folder.</p>
+                </div>
+            </div>
+        </section>
+
+        <!-- Pack Creator Tab -->
+        <section id="pack-creator" class="tab-content">
+            <div class="panel">
+                <h2>Create Mod Pack</h2>
+                <p class="hint">Select installed mods to generate a league mod pack JSON file.</p>
+                <div class="form-row">
+                    <label for="creator-league-name">League Name</label>
+                    <input type="text" id="creator-league-name" placeholder="My Racing League" />
+                </div>
+                <div class="form-row">
+                    <label for="creator-version">Version</label>
+                    <input type="text" id="creator-version" placeholder="1.0" />
+                </div>
+                <div id="creator-mod-select" class="mod-list">
+                    <p class="placeholder">Scan installed mods first from the "Installed Mods" tab.</p>
+                </div>
+                <button id="btn-generate-pack" class="btn btn-primary" disabled>Generate Pack JSON</button>
+            </div>
+            <div id="creator-output" class="panel hidden">
+                <h2>Generated Mod Pack</h2>
+                <textarea id="creator-json" readonly rows="12"></textarea>
+                <div class="pack-actions">
+                    <button id="btn-copy-json" class="btn btn-secondary">Copy to Clipboard</button>
+                    <button id="btn-download-json" class="btn btn-primary">Download JSON</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Install Mods Tab -->
+        <section id="install-mods" class="tab-content">
+            <div class="panel">
+                <h2>Install Mods</h2>
+                <p class="hint">Drag and drop .zip or .pkz mod files to install them directly into your KRP mods folder. Mod type is auto-detected from the file contents.</p>
+
+                <div id="upload-drop-zone" class="drop-zone">
+                    <div class="drop-zone-inner">
+                        <div class="drop-icon">&#8681;</div>
+                        <div class="drop-label">Drop .zip or .pkz files here</div>
+                        <div class="drop-sub">or</div>
+                        <label class="btn btn-secondary" for="upload-file-input">Browse Files</label>
+                        <input type="file" id="upload-file-input" accept=".zip,.pkz,.7z" multiple style="display:none" />
+                    </div>
+                </div>
+
+                <div class="upload-options">
+                    <label for="upload-category-override">Override mod type</label>
+                    <select id="upload-category-override">
+                        <option value="">Auto-detect (recommended)</option>
+                        <option value="tracks">Tracks</option>
+                        <option value="karts">Karts</option>
+                        <option value="chassis">Chassis</option>
+                        <option value="engines">Engines</option>
+                        <option value="intakes">Intakes</option>
+                        <option value="tyres">Tyres</option>
+                        <option value="helmets">Helmets</option>
+                        <option value="templates">Templates</option>
+                    </select>
+                </div>
+                <p class="hint" style="margin-top:10px;">Supports .zip, .pkz, and .7z files. .7z files will always require manual category selection.</p>
+            </div>
+
+            <div id="upload-queue" class="panel hidden">
+                <h2>Install Results</h2>
+                <div id="install-progress-wrap" class="progress-wrap hidden">
+                    <div class="progress-bar-track"><div id="install-progress-bar" class="progress-bar-fill"></div></div>
+                    <div id="install-progress-text" class="progress-text"></div>
+                </div>
+                <div id="upload-result-list" class="mod-list"></div>
+                <div class="pack-actions">
+                    <button id="btn-clear-results" class="btn btn-secondary">Clear</button>
+                    <button id="btn-rescan-after-install" class="btn btn-primary">Refresh Installed Mods</button>
+                </div>
+            </div>
+        </section>
+
+        <!-- Hash Tool Tab -->
+        <section id="hash-tool" class="tab-content">
+            <div class="panel">
+                <h2>Hash Tool</h2>
+                <p class="hint">Compute the content hash of a mod file (.zip/.pkz) or extracted folder. The hash is identical whether the mod is zipped or extracted.</p>
+                <div class="form-row">
+                    <label for="hash-path">Path to mod (folder or .zip/.pkz)</label>
+                    <input type="text" id="hash-path" placeholder="C:\Users\You\Documents\PiBoSo\Kart Racing Pro\mods\tracks\MyTrack" />
+                    <button id="btn-hash" class="btn btn-primary">Compute Hash</button>
+                </div>
+                <div id="hash-result" class="result hidden">
+                    <label>SHA-256 Content Hash</label>
+                    <code id="hash-value"></code>
+                    <button id="btn-copy-hash" class="btn btn-secondary btn-sm">Copy</button>
+                </div>
+            </div>
+        </section>
+        <!-- Platform Tab -->
+        <section id="platform" class="tab-content">
+            <!-- Header bar -->
+            <div class="panel platform-header-panel">
+                <div class="platform-header">
+                    <div>
+                        <h2>Platform</h2>
+                        <p class="hint" style="margin-bottom:0;">Leagues and mods tracked in Supabase. Run a compliance check to see what you're missing for a league.</p>
+                    </div>
+                    <div class="platform-header-actions">
+                        <button id="btn-platform-ping" class="btn btn-secondary">&#128268; Test Connection</button>
+                        <button id="btn-platform-refresh" class="btn btn-secondary">&#8635; Refresh</button>
+                    </div>
+                </div>
+                <div id="platform-supabase-off" class="platform-disabled-notice hidden">
+                    <span class="platform-disabled-icon">&#9888;</span>
+                    Supabase is not configured. Build with <code>SUPABASE_URL</code> and <code>SUPABASE_ANON_KEY</code> to enable the platform.
+                </div>
+                <div id="platform-ping-result" class="platform-ping-result hidden"></div>
+            </div>
+
+            <!-- Loading state -->
+            <div id="platform-loading" class="panel hidden">
+                <div class="platform-loading-row">
+                    <div class="upload-spinner"></div>
+                    <span style="color:var(--text-muted);font-size:13px;">Loading platform data…</span>
+                </div>
+            </div>
+
+            <!-- Leagues section -->
+            <div id="platform-leagues-section" class="hidden">
+                <div class="platform-section-header">
+                    <h3 class="platform-section-title">&#127942; Leagues</h3>
+                    <span id="platform-league-count" class="platform-count-badge"></span>
+                </div>
+                <div id="platform-leagues-list" class="platform-card-grid"></div>
+            </div>
+
+            <!-- Mod Library section -->
+            <div id="platform-packages-section" class="hidden">
+                <div class="platform-section-header">
+                    <h3 class="platform-section-title">&#128230; Mod Library</h3>
+                    <span id="platform-package-count" class="platform-count-badge"></span>
+                    <div class="platform-search-wrap">
+                        <input type="text" id="platform-search" placeholder="Search mods…" autocomplete="off" />
+                    </div>
+                </div>
+                <div id="platform-packages-list" class="platform-pkg-list"></div>
+            </div>
+        </section>
+
+        <!-- Report Issue Tab -->
+        <section id="issues" class="tab-content">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Report an Issue</h2>
+                </div>
+                <p class="hint">Found a problem with a mod, the platform, or something else? Submit it here and it'll be tracked in the database.</p>
+                <div class="issue-form">
+                    <div class="issue-form-field">
+                        <label for="issue-discord">Discord Handle</label>
+                        <input type="text" id="issue-discord" placeholder="YourName#1234" maxlength="100" autocomplete="off" />
+                    </div>
+                    <div class="issue-form-field">
+                        <label for="issue-body">Issue Description</label>
+                        <textarea id="issue-body" placeholder="Describe the issue in as much detail as possible..." rows="6" maxlength="2000"></textarea>
+                        <div class="issue-char-count"><span id="issue-char-remaining">2000</span> characters remaining</div>
+                    </div>
+                    <div class="issue-form-actions">
+                        <button id="btn-submit-issue" class="btn btn-primary">Submit Issue</button>
+                    </div>
+                    <div id="issue-result" class="issue-result hidden"></div>
+                </div>
+            </div>
+        </section>
+
+        <!-- Debug Tab -->
+        <section id="debug" class="tab-content">
+            <div class="panel">
+                <div class="panel-header">
+                    <h2>Debug — Installed Folders</h2>
+                    <button id="btn-debug-refresh" class="btn btn-secondary">&#8635; Refresh</button>
+                </div>
+                <p class="hint">Shows the current mods directory structure and store statistics.</p>
+                <div id="debug-content">
+                    <p class="placeholder">Click "Refresh" to load debug info.</p>
+                </div>
+            </div>
+        </section>
+
+    </main>
+
+    <!-- Settings Modal -->
+    <div id="settings-modal" class="modal hidden">
+        <div class="modal-content">
+            <h2>Settings</h2>
+            <div class="form-row">
+                <label for="settings-mods-path">KRP Mods Folder</label>
+                <input type="text" id="settings-mods-path" />
+            </div>
+            <div id="settings-path-status" class="settings-path-status"></div>
+            <p class="hint" id="settings-default-hint">Default: Documents\PiBoSo\Kart Racing Pro\mods</p>
+            <div class="modal-actions">
+                <button id="btn-settings-reset" class="btn btn-secondary">Reset to Default</button>
+                <button id="btn-settings-save" class="btn btn-primary">Save</button>
+                <button id="btn-settings-cancel" class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Category Confirm Modal (shown when auto-detection can't determine mod type) -->
+    <div id="category-modal" class="modal hidden">
+        <div class="modal-content">
+            <div class="modal-icon-row">
+                <span class="modal-review-icon">&#8263;</span>
+            </div>
+            <h2>Confirm Mod Type</h2>
+            <p class="hint" id="category-modal-hint">Auto-detection couldn't confidently identify this mod's type. Please select the correct category so it can be installed in the right folder.</p>
+            <p class="modal-filename" id="category-modal-filename"></p>
+            <div class="category-grid" id="category-grid">
+                <button class="cat-btn" data-cat="tracks">
+                    <span class="mod-icon tracks">TK</span>
+                    <span>Tracks</span>
+                </button>
+                <button class="cat-btn" data-cat="karts">
+                    <span class="mod-icon karts">KT</span>
+                    <span>Karts</span>
+                </button>
+                <button class="cat-btn" data-cat="chassis">
+                    <span class="mod-icon chassis">CH</span>
+                    <span>Chassis</span>
+                </button>
+                <button class="cat-btn" data-cat="engines">
+                    <span class="mod-icon engines">EN</span>
+                    <span>Engines</span>
+                </button>
+                <button class="cat-btn" data-cat="intakes">
+                    <span class="mod-icon intakes">IN</span>
+                    <span>Intakes</span>
+                </button>
+                <button class="cat-btn" data-cat="tyres">
+                    <span class="mod-icon tyres">TY</span>
+                    <span>Tyres</span>
+                </button>
+                <button class="cat-btn" data-cat="helmets">
+                    <span class="mod-icon helmets">HM</span>
+                    <span>Helmets</span>
+                </button>
+                <button class="cat-btn" data-cat="templates">
+                    <span class="mod-icon templates">TP</span>
+                    <span>Templates</span>
+                </button>
+            </div>
+            <div class="modal-actions">
+                <button id="btn-category-cancel" class="btn btn-secondary">Cancel</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Download Progress Toast -->
+    <div id="download-toast" class="toast hidden">
+        <div id="download-toast-content"></div>
+    </div>
+
+    <!-- Welcome / Help Modal -->
+    <div id="welcome-modal" class="modal hidden">
+        <div class="modal-content welcome-modal-content">
+            <div class="welcome-logo">
+                <div class="welcome-logo-text">KRP Content Manager</div>
+                <div class="welcome-logo-sub">Kart Racing Pro Mod Pack Tool</div>
+            </div>
+
+            <div class="welcome-section">
+                <h3>What does this tool do?</h3>
+                <p class="hint" style="margin-bottom:0;">KRP Content Manager helps you install, manage, and verify mods for Kart Racing Pro. It connects to a shared platform (Supabase) so leagues can distribute mod packs and check compliance.</p>
+            </div>
+
+            <div class="welcome-section">
+                <h3>Tabs</h3>
+                <div class="welcome-tab-list">
+                    <div class="welcome-tab-entry">
+                        <span class="welcome-tab-name">Pack Checker</span>
+                        <span class="welcome-tab-desc">Load a league mod pack JSON (from file or URL) to see which mods you have, which are missing, and download anything you need.</span>
+                    </div>
+                    <div class="welcome-tab-entry">
+                        <span class="welcome-tab-name">Installed Mods</span>
+                        <span class="welcome-tab-desc">Scan your KRP mods folder to see every installed mod, its hash, and its category.</span>
+                    </div>
+                    <div class="welcome-tab-entry">
+                        <span class="welcome-tab-name">Pack Creator</span>
+                        <span class="welcome-tab-desc">Select mods from your installed library to generate a shareable mod pack JSON file for your league.</span>
+                    </div>
+                    <div class="welcome-tab-entry">
+                        <span class="welcome-tab-name">Install Mods</span>
+                        <span class="welcome-tab-desc">Drag and drop .zip, .pkz, or .7z mod archives. Mod type is auto-detected and the files are placed in the correct KRP subfolder.</span>
+                    </div>
+                    <div class="welcome-tab-entry">
+                        <span class="welcome-tab-name">Hash Tool</span>
+                        <span class="welcome-tab-desc">Compute the content hash of any mod file or folder — identical whether it is zipped or extracted.</span>
+                    </div>
+                    <div class="welcome-tab-entry">
+                        <span class="welcome-tab-name">Platform</span>
+                        <span class="welcome-tab-desc">Browse leagues and the shared mod library stored in the platform database. Run a compliance check to verify your install against a league's required mods.</span>
+                    </div>
+                    <div class="welcome-tab-entry">
+                        <span class="welcome-tab-name">Report Issue</span>
+                        <span class="welcome-tab-desc">Found a broken mod, wrong hash, or other problem? Submit it here and it gets logged to the database for admins to review.</span>
+                    </div>
+                </div>
+            </div>
+
+            <div class="welcome-section">
+                <h3>First-time setup</h3>
+                <div class="welcome-note">
+                    Click the <strong>&#9881; Settings</strong> button in the top-right to confirm your KRP mods folder path.<br>
+                    Default: <code>Documents\PiBoSo\Kart Racing Pro\mods</code><br><br>
+                    You can reopen this guide any time using the <strong>? Help</strong> button.
+                </div>
+            </div>
+
+            <div class="welcome-footer">
+                <label class="welcome-skip-label">
+                    <input type="checkbox" id="welcome-dont-show" />
+                    Don't show this again
+                </label>
+                <button id="btn-welcome-close" class="btn btn-primary">Get Started</button>
+            </div>
+        </div>
+    </div>
+
+    <script src="app.js"></script>
+</body>
+</html>
